@@ -8,7 +8,7 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -25,7 +25,14 @@ async def root():
 @app.api_route("/chat/completions", methods=["POST", "OPTIONS"])
 async def proxy_chat(request: Request):
     if request.method == "OPTIONS":
-        return Response(status_code=200)
+        return Response(
+            status_code=200,
+            headers={
+                "Access-Control-Allow-Origin": "*",
+                "Access-Control-Allow-Methods": "POST, OPTIONS",
+                "Access-Control-Allow-Headers": "*",
+            },
+        )
 
     body = await request.body()
     auth_header = request.headers.get("Authorization", "")
@@ -33,7 +40,6 @@ async def proxy_chat(request: Request):
     headers = {
         "Authorization": auth_header,
         "Content-Type": "application/json",
-        "Accept": "text/event-stream"
     }
 
     client = httpx.AsyncClient(timeout=120.0)
@@ -51,5 +57,6 @@ async def proxy_chat(request: Request):
     return StreamingResponse(
         stream_generator(),
         status_code=r.status_code,
-        media_type=r.headers.get("content-type", "application/json")
+        media_type=r.headers.get("content-type", "application/json"),
+        headers={"Access-Control-Allow-Origin": "*"},
     )
