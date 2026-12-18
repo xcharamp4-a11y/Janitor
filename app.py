@@ -40,9 +40,14 @@ async def proxy_chat(request: Request):
 
     try:
         data = json.loads(raw_body)
-        # Limita el pensamiento oculto para que no se congele minutos
-        if "max_tokens" not in data or data["max_tokens"] == 0:
-            data["max_tokens"] = 1024
+        # Asegura espacio suficiente para pensamiento + respuesta de rol
+        if "max_tokens" not in data or data["max_tokens"] == 0 or data["max_tokens"] < 4096:
+            data["max_tokens"] = 8192
+        
+        # Acorta el pensamiento interno en modelos Nemotron/reasoning
+        if "reasoning_effort" not in data:
+            data["reasoning_effort"] = "low"
+            
         body = json.dumps(data).encode("utf-8")
     except Exception:
         body = raw_body
