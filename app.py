@@ -13,9 +13,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-HOST = "https://nvidia.com"
-PATH = "/v1/chat/completions"
-NVIDIA_URL = f"https://{HOST}{PATH}"
+SUBDOMINIO = "integrate.api"
+DOMINIO = "nvidia.com"
+NVIDIA_URL = "https://" + SUBDOMINIO + "." + DOMINIO + "/v1/chat/completions"
+"
 
 @app.get("/")
 async def root():
