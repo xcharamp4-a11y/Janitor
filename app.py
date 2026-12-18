@@ -1,3 +1,4 @@
+import json
 import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -34,8 +35,17 @@ async def proxy_chat(request: Request):
             },
         )
 
-    body = await request.body()
+    raw_body = await request.body()
     auth_header = request.headers.get("Authorization", "")
+
+    try:
+        data = json.loads(raw_body)
+        # Limita el pensamiento oculto para que no se congele minutos
+        if "max_tokens" not in data or data["max_tokens"] == 0:
+            data["max_tokens"] = 1024
+        body = json.dumps(data).encode("utf-8")
+    except Exception:
+        body = raw_body
 
     headers = {
         "Authorization": auth_header,
